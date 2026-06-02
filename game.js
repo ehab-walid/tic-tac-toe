@@ -108,6 +108,11 @@ function GameController() {
   let activePlayer = players[0];
   let gameActive = true;
 
+  let winner = false;
+  let tie = false;
+
+  const getWinner = () => winner;
+
   const getActivePlayer = () => activePlayer;
   const displayCurrPlayer = () => {
     console.log(activePlayer["name"] + "'s turn");
@@ -134,16 +139,15 @@ function GameController() {
     }
 
     if (board.checkBoard()) {
-      displayWinner();
+      winner = true;
     } else if (board.isFull()) {
-      console.log("It's a Tie!");
-      gameActive = false;
+      tie = true;
     } else {
       switchPlayer();
     }
   };
 
-  return { playRound, getActivePlayer, getBoard: board.getBoard };
+  return { playRound, getActivePlayer, getBoard: board.getBoard, getWinner };
 }
 
 function DomController() {
@@ -151,6 +155,7 @@ function DomController() {
   const game_area = document.querySelector(".game-area");
   const board = controller.getBoard();
   const current_player = document.querySelector(".current-player");
+  const result_area = document.querySelector(".result");
 
   const updateScreen = () => {
     current_player.textContent =
@@ -166,6 +171,11 @@ function DomController() {
         game_area.appendChild(cell);
       });
     });
+
+    if (controller.getWinner()) {
+      result_area.textContent = controller.getActivePlayer().name + " wins!";
+    }
+
     const clickHandler = (e) => {
       const selectedCol = e.target.dataset.column;
       const selectedRow = e.target.dataset.row;
@@ -173,10 +183,12 @@ function DomController() {
       controller.playRound(selectedCol, selectedRow);
       updateScreen();
     };
-    const cells = document.querySelectorAll(".cell");
-    cells.forEach((cell) => {
-      cell.addEventListener("click", clickHandler);
-    });
+    if (!controller.getWinner()) {
+      const cells = document.querySelectorAll(".cell");
+      cells.forEach((cell) => {
+        cell.addEventListener("click", clickHandler);
+      });
+    }
   };
 
   updateScreen();

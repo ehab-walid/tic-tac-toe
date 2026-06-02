@@ -126,6 +126,13 @@ function GameController() {
     console.log(activePlayer.name + " wins!");
   };
 
+  const resetGame = () => {
+    board.resetBoard();
+    activePlayer = players[0];
+    winner = false;
+    tie = false;
+  }
+
   const playRound = (col, row) => {
     // board.printBoard();
     // displayCurrPlayer();
@@ -147,7 +154,13 @@ function GameController() {
     }
   };
 
-  return { playRound, getActivePlayer, getBoard: board.getBoard, getWinner };
+  return {
+    playRound,
+    getActivePlayer,
+    getBoard: board.getBoard,
+    getWinner,
+    resetGame,
+  };
 }
 
 function DomController() {
@@ -190,6 +203,12 @@ function DomController() {
       });
     }
   };
+
+  const reset_button = document.querySelector(".reset");
+  reset_button.addEventListener("click", () => {
+    controller.resetGame();
+    updateScreen();
+  });
 
   updateScreen();
 }

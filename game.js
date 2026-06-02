@@ -1,4 +1,4 @@
-const prompt = require('prompt-sync')({sigint: true});
+const prompt = require("prompt-sync")({ sigint: true });
 function Gameboard() {
   const rows = 3;
   const columns = 3;
@@ -16,9 +16,7 @@ function Gameboard() {
 
   createBoard();
 
-  const getBoard = () => {
-    return board;
-  };
+  const getBoard = () => board;
 
   const printBoard = () => {
     const board_with_values = board.map((rows) =>
@@ -28,8 +26,12 @@ function Gameboard() {
   };
 
   const addMove = (column, row, player) => {
+    if (column < 0 || column > 2 || row < 0 || row > 2) {
+      return -1;
+    }
     if (board[row][column].getValue() === 0) {
       board[row][column].addToken(player);
+      return 1;
     } else {
       return 0;
     }
@@ -63,17 +65,20 @@ function Gameboard() {
 
     // Check Diagonals
     if (isWinningLine(0, 0, 1, 1, 2, 2)) return true;
-    // The missing diagonal (Top-Right to Bottom-Left)
     if (isWinningLine(0, 2, 1, 1, 2, 0)) return true;
 
     return false;
+  };
+
+  const isFull = () => {
+    return board.every((row) => row.every((cell) => cell.getValue() != 0));
   };
 
   const resetBoard = () => {
     createBoard();
   };
 
-  return { getBoard, printBoard, addMove, checkBoard, resetBoard };
+  return { getBoard, printBoard, addMove, checkBoard, resetBoard, isFull };
 }
 
 function Cell() {
@@ -102,6 +107,7 @@ function GameController() {
   ];
 
   let activePlayer = players[0];
+  let gameActive = true;
 
   const displayCurrPlayer = () => {
     console.log(activePlayer["name"] + "'s turn");
@@ -116,29 +122,38 @@ function GameController() {
   };
 
   const playRound = () => {
-    let row = prompt("Enter row number: ");
-    let col = prompt("Enter column number: ");
-    while (board.addMove(col, row, activePlayer.token) === 0) {
-      console.log("Cell unavailable!");
-      row = prompt("Enter row number: ");
-      col = prompt("Enter column number: ");
+    board.printBoard();
+    displayCurrPlayer();
+
+    let row, col;
+
+    while (true) {
+      row = parseInt(prompt("Enter row number between 0 and 2: "));
+      col = parseInt(prompt("Enter column number between 0 and 2: "));
+      const moveResult = board.addMove(col, row, activePlayer.token);
+      if (moveResult) {
+        break;
+      } else if (moveResult === 0) {
+        console.log("Cell unavailable!");
+      } else {
+        console.log("Please enter a value between 0 and 2");
+      }
     }
+
     if (board.checkBoard()) {
       displayWinner();
-      board.resetBoard();
+      gameActive = false;
+    }else if (board.isFull()){
+        console.log("It's a Tie!");
+        gameActive = false;
+    }else {
+        switchPlayer();
     }
-    board.printBoard();
-    switchPlayer();
-    displayCurrPlayer();
-    playRound();
   };
 
-  board.printBoard();
-  displayCurrPlayer();
-  playRound();
-  //   board.addMove(1, 2, controller.activePlayer.token);
-
-  return { displayCurrPlayer, activePlayer };
+  while(gameActive){
+    playRound();
+  }
 }
 
 const controller = GameController();

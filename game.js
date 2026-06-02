@@ -121,28 +121,20 @@ function GameController() {
     console.log(activePlayer.name + " wins!");
   };
 
-  const playRound = () => {
-    board.printBoard();
-    displayCurrPlayer();
+  const playRound = (col, row) => {
+    // board.printBoard();
+    // displayCurrPlayer();
 
-    let row, col;
-
-    while (true) {
-      row = parseInt(prompt("Enter row number between 0 and 2: "));
-      col = parseInt(prompt("Enter column number between 0 and 2: "));
-      const moveResult = board.addMove(col, row, activePlayer.token);
-      if (moveResult) {
-        break;
-      } else if (moveResult === 0) {
-        console.log("Cell unavailable!");
-      } else {
-        console.log("Please enter a value between 0 and 2");
-      }
+    // let row, col;
+    const moveResult = board.addMove(col, row, activePlayer.token);
+    if (moveResult === 0) {
+      console.log("Cell unavailable!");
+    } else {
+      console.log("Please enter a value between 0 and 2");
     }
 
     if (board.checkBoard()) {
       displayWinner();
-      gameActive = false;
     } else if (board.isFull()) {
       console.log("It's a Tie!");
       gameActive = false;
@@ -151,9 +143,6 @@ function GameController() {
     }
   };
 
-  //   while (gameActive) {
-  //     playRound();
-  //   }
   return { playRound, getActivePlayer, getBoard: board.getBoard };
 }
 
@@ -166,15 +155,27 @@ function DomController() {
   const updateScreen = () => {
     current_player.textContent =
       "Current Player: " + controller.getActivePlayer().name;
+    game_area.replaceChildren();
     board.forEach((row, index_r) => {
       row.forEach((col, index_c) => {
-        const cell = document.createElement("div");
+        const cell = document.createElement("button");
         cell.classList.add("cell");
         cell.dataset.column = index_c;
         cell.dataset.row = index_r;
         cell.textContent = col.getValue();
         game_area.appendChild(cell);
       });
+    });
+    const clickHandler = (e) => {
+      const selectedCol = e.target.dataset.column;
+      const selectedRow = e.target.dataset.row;
+      console.log("clicked");
+      controller.playRound(selectedCol, selectedRow);
+      updateScreen();
+    };
+    const cells = document.querySelectorAll(".cell");
+    cells.forEach((cell) => {
+      cell.addEventListener("click", clickHandler);
     });
   };
 

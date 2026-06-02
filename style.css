@@ -1,3 +1,7 @@
+body {
+    font-family: 'Courier New', Courier, monospace;
+}
+
 .container {
     height: 100vh;
     width: 100%;
@@ -36,3 +40,23 @@
     font-family: 'Courier New', Courier, monospace;
 }
 
+.start-reset {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+.start, .reset {
+    border: 0;
+    font-size: 1.2rem;
+    padding: 10px 20px;
+    border-radius: 50px;
+    cursor: pointer;
+}
+
+.reset {
+    background-color: rgb(244, 160, 160);
+}
+
+.start {
+    background-color: blanchedalmond;
+}

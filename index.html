@@ -1,21 +1,32 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Document</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css" />
     <script src="game.js" defer></script>
-</head>
-<body>
+  </head>
+  <body>
     <div class="container">
-        <div class="current-player"></div>
-        <div class="start-reset">
-            <button class="start">Start</button>
-            <button class="reset">Reset</button>
-        </div>
-        <div class="game-area">
-            <!-- <div class="cell"></div>
+      <div class="current-player"></div>
+      <div class="start-reset">
+        <button class="start">Start</button>
+        <button class="reset">Reset</button>
+      </div>
+      <dialog id="start-modal">
+        <form id="name-form" action="#">
+          <label for="player_one">Player 1 name: </label>
+          <input type="text" name="player_one" id="player_one" required />
+
+          <label for="player_two">Player 2 name: </label>
+          <input type="text" name="player_two" id="player_two" required />
+          <button id="submit-name-btn" type="submit">Let's go</button>
+        </form>
+        <button id="close-btn">Close</button>
+      </dialog>
+      <div class="game-area">
+        <!-- <div class="cell"></div>
             <div class="cell"></div>
             <div class="cell"></div>
             <div class="cell"></div>
@@ -24,8 +35,8 @@
             <div class="cell"></div>
             <div class="cell"></div>
             <div class="cell"></div> -->
-        </div>
-        <div class="result"></div>
+      </div>
+      <div class="result"></div>
     </div>
-</body>
+  </body>
 </html>

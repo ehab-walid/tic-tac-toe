@@ -111,7 +111,13 @@ function GameController() {
   let winner = false;
   let tie = false;
 
-  const getWinner = () => winner;
+  const isWon = () => winner;
+  const isTie = () => tie;
+
+  const setNames = (playerOneName, playerTwoName) => {
+    players[0].name = playerOneName;
+    players[1].name = playerTwoName;
+  }
 
   const getActivePlayer = () => activePlayer;
   const displayCurrPlayer = () => {
@@ -158,8 +164,10 @@ function GameController() {
     playRound,
     getActivePlayer,
     getBoard: board.getBoard,
-    getWinner,
+    isWon,
+    isTie,
     resetGame,
+    setNames
   };
 }
 
@@ -185,8 +193,12 @@ function DomController() {
       });
     });
 
-    if (controller.getWinner()) {
+    if (controller.isWon()) {
       result_area.textContent = controller.getActivePlayer().name + " wins!";
+    }
+
+    if (controller.isTie()) {
+        result_area.textContent = "It's a tie!";
     }
 
     const clickHandler = (e) => {
@@ -196,7 +208,7 @@ function DomController() {
       controller.playRound(selectedCol, selectedRow);
       updateScreen();
     };
-    if (!controller.getWinner()) {
+    if (!controller.isWon() && !controller.isTie()) {
       const cells = document.querySelectorAll(".cell");
       cells.forEach((cell) => {
         cell.addEventListener("click", clickHandler);
@@ -209,6 +221,35 @@ function DomController() {
     controller.resetGame();
     updateScreen();
   });
+  
+  const start_btn = document.querySelector(".start");
+  const start_modal = document.getElementById('start-modal');
+  const close_btn = document.getElementById('close-btn');
+  const name_form = document.getElementById('name-form');
+
+  start_btn.addEventListener('click', () => {
+    start_modal.showModal();
+  })
+
+  close_btn.addEventListener('click', () => {
+    start_modal.close();
+  })
+
+  name_form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const data = new FormData(e.target);
+
+    const playerOneName = data.get('player_one');
+    const playerTwoName = data.get('player_two');
+
+    controller.setNames(playerOneName, playerTwoName);
+
+    start_modal.close();
+    updateScreen();
+  })
+
+
 
   updateScreen();
 }

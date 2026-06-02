@@ -1,4 +1,3 @@
-const prompt = require("prompt-sync")({ sigint: true });
 function Gameboard() {
   const rows = 3;
   const columns = 3;
@@ -109,6 +108,7 @@ function GameController() {
   let activePlayer = players[0];
   let gameActive = true;
 
+  const getActivePlayer = () => activePlayer;
   const displayCurrPlayer = () => {
     console.log(activePlayer["name"] + "'s turn");
   };
@@ -143,17 +143,42 @@ function GameController() {
     if (board.checkBoard()) {
       displayWinner();
       gameActive = false;
-    }else if (board.isFull()){
-        console.log("It's a Tie!");
-        gameActive = false;
-    }else {
-        switchPlayer();
+    } else if (board.isFull()) {
+      console.log("It's a Tie!");
+      gameActive = false;
+    } else {
+      switchPlayer();
     }
   };
 
-  while(gameActive){
-    playRound();
-  }
+  //   while (gameActive) {
+  //     playRound();
+  //   }
+  return { playRound, getActivePlayer, getBoard: board.getBoard };
 }
 
-const controller = GameController();
+function DomController() {
+  const controller = GameController();
+  const game_area = document.querySelector(".game-area");
+  const board = controller.getBoard();
+  const current_player = document.querySelector(".current-player");
+
+  const updateScreen = () => {
+    current_player.textContent =
+      "Current Player: " + controller.getActivePlayer().name;
+    board.forEach((row, index_r) => {
+      row.forEach((col, index_c) => {
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+        cell.dataset.column = index_c;
+        cell.dataset.row = index_r;
+        cell.textContent = col.getValue();
+        game_area.appendChild(cell);
+      });
+    });
+  };
+
+  updateScreen();
+}
+
+DomController();

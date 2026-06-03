@@ -137,6 +137,7 @@ function GameController() {
     activePlayer = players[0];
     winner = false;
     tie = false;
+    setNames("player 1", "player 2");
   };
 
   const playRound = (col, row) => {

@@ -117,7 +117,7 @@ function GameController() {
   const setNames = (playerOneName, playerTwoName) => {
     players[0].name = playerOneName;
     players[1].name = playerTwoName;
-  }
+  };
 
   const getActivePlayer = () => activePlayer;
   const displayCurrPlayer = () => {
@@ -137,7 +137,7 @@ function GameController() {
     activePlayer = players[0];
     winner = false;
     tie = false;
-  }
+  };
 
   const playRound = (col, row) => {
     // board.printBoard();
@@ -167,18 +167,34 @@ function GameController() {
     isWon,
     isTie,
     resetGame,
-    setNames
+    setNames,
   };
 }
 
 function DomController() {
   const controller = GameController();
   const game_area = document.querySelector(".game-area");
-  const board = controller.getBoard();
   const current_player = document.querySelector(".current-player");
   const result_area = document.querySelector(".result");
+  const start_btn = document.querySelector(".start");
+  const start_modal = document.getElementById("start-modal");
+  const close_btn = document.getElementById("close-btn");
+  const name_form = document.getElementById("name-form");
+
+  const player_one_mark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>close</title><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" /></svg>`;
+  const player_two_mark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>circle-outline</title><path d="M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z" /></svg>`;
+  game_area.addEventListener("click", (e) => {
+    if (controller.isWon() || controller.isTie()) return;
+    if (e.target.classList.contains("cell")) {
+      const selectedCol = parseInt(e.target.dataset.column, 10);
+      const selectedRow = parseInt(e.target.dataset.row, 10);
+      controller.playRound(selectedCol, selectedRow);
+      updateScreen();
+    }
+  });
 
   const updateScreen = () => {
+    const board = controller.getBoard();
     current_player.textContent =
       "Current Player: " + controller.getActivePlayer().name;
     game_area.replaceChildren();
@@ -188,31 +204,22 @@ function DomController() {
         cell.classList.add("cell");
         cell.dataset.column = index_c;
         cell.dataset.row = index_r;
-        cell.textContent = col.getValue();
+        console.log(col.getValue())
+        if (col.getValue() === 1) {
+            cell.innerHTML = player_one_mark;
+        } else if (col.getValue() === 2){
+            cell.innerHTML = player_two_mark;
+        } 
         game_area.appendChild(cell);
       });
     });
 
     if (controller.isWon()) {
       result_area.textContent = controller.getActivePlayer().name + " wins!";
-    }
-
-    if (controller.isTie()) {
-        result_area.textContent = "It's a tie!";
-    }
-
-    const clickHandler = (e) => {
-      const selectedCol = e.target.dataset.column;
-      const selectedRow = e.target.dataset.row;
-      console.log("clicked");
-      controller.playRound(selectedCol, selectedRow);
-      updateScreen();
-    };
-    if (!controller.isWon() && !controller.isTie()) {
-      const cells = document.querySelectorAll(".cell");
-      cells.forEach((cell) => {
-        cell.addEventListener("click", clickHandler);
-      });
+    } else if (controller.isTie()) {
+      result_area.textContent = "It's a tie!";
+    } else {
+      result_area.textContent = "";
     }
   };
 
@@ -221,35 +228,28 @@ function DomController() {
     controller.resetGame();
     updateScreen();
   });
-  
-  const start_btn = document.querySelector(".start");
-  const start_modal = document.getElementById('start-modal');
-  const close_btn = document.getElementById('close-btn');
-  const name_form = document.getElementById('name-form');
 
-  start_btn.addEventListener('click', () => {
+  start_btn.addEventListener("click", () => {
     start_modal.showModal();
-  })
+  });
 
-  close_btn.addEventListener('click', () => {
+  close_btn.addEventListener("click", () => {
     start_modal.close();
-  })
+  });
 
-  name_form.addEventListener('submit', (e) => {
+  name_form.addEventListener("submit", (e) => {
     e.preventDefault();
 
     const data = new FormData(e.target);
 
-    const playerOneName = data.get('player_one');
-    const playerTwoName = data.get('player_two');
+    const playerOneName = data.get("player_one");
+    const playerTwoName = data.get("player_two");
 
     controller.setNames(playerOneName, playerTwoName);
 
     start_modal.close();
     updateScreen();
-  })
-
-
+  });
 
   updateScreen();
 }
